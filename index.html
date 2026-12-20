@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeu processus logiciel</title>
+<meta name="claude:search" content="Jeu de quiz pour téléphone en cinq manches sur le génie logiciel et le cycle de vie d'un logiciel. Le joueur entre un pseudo, répond à des questions chronométrées (vrai ou faux, choix multiples, remise en ordre) et obtient un score affiché en grand. Style jeu télévisé aux couleurs orange, bleu et brun.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#1b1512);--card:light-dark(#ffffff,#2a211c);--ink:light-dark(#2e2622,#f5ede6);--mute:light-dark(#7d716b,#b8aca4);--line:light-dark(#ebddc3,#4a3c33);--or:#dd8047;--bl:#5b86a9;--gr:#5f9488;--go:#c99a35;--br:#775f55;--ok:#3f9a6b;--ko:#c8553d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--or);color:#fff;padding:22px 16px 26px;position:relative;overflow:hidden}
+header .in{max-width:640px;margin:0 auto;position:relative;z-index:1}
+header h1{font-size:clamp(30px,8vw,44px);line-height:1.05;margin:4px 0 6px;font-weight:800}
+header p{margin:0;opacity:.95}
+header svg{position:absolute;right:-56px;top:-6px;width:min(48vw,230px);opacity:.9}
+@media(max-width:480px){header h1,header p{max-width:78%}}
+</style>
+<header id="hd">
+  <svg viewBox="0 0 220 160" aria-hidden="true">
+    <circle cx="150" cy="70" r="62" fill="#94b6d2"/>
+    <rect x="96" y="40" width="108" height="72" rx="10" fill="#775f55"/>
+    <rect x="104" y="48" width="92" height="52" rx="5" fill="#fbf6ef"/>
+    <rect x="112" y="58" width="40" height="7" rx="3" fill="#dd8047"/>
+    <rect x="112" y="71" width="62" height="7" rx="3" fill="#5b86a9"/>
+    <rect x="112" y="84" width="30" height="7" rx="3" fill="#5f9488"/>
+    <rect x="134" y="112" width="32" height="10" fill="#775f55"/>
+    <rect x="118" y="122" width="64" height="8" rx="4" fill="#5a463e"/>
+    <circle cx="60" cy="40" r="9" fill="#fff" opacity=".5"/><circle cx="40" cy="110" r="5" fill="#fff" opacity=".4"/>
+  </svg>
+  <div class="in">
+    <div>Processus logiciel · séance 1</div>
+    <h1>Le grand jeu<br>du génie logiciel</h1>
+    <p id="hello">5 manches, des points et un classement à main levée.</p>
+  </div>
+</header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+#home label{display:block;font-weight:600;margin-bottom:6px}
+#pseudo{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.rounds{display:grid;gap:12px;margin-top:16px}
+.rd{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px 14px}
+.rd .n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800}
+.rd b{display:block;font-size:18px}.rd span{color:var(--mute);font-size:15px}
+.rd .sc{font-weight:800;color:var(--br);font-size:15px;text-align:right}
+:root[data-theme=dark] .rd .sc{color:#e8b99a}
+.tot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-weight:600}
+.tot strong{font-size:28px;color:var(--or)}
+.note{color:var(--mute);font-size:14px;margin-top:14px}
+</style>
+<main class="wrap" id="home">
+  <div class="card">
+    <label for="pseudo">Ton pseudo</label>
+    <input id="pseudo" maxlength="18" placeholder="Ex. : Yassine_G2" autocomplete="off">
+  </div>
+  <div class="rounds" id="rounds"></div>
+  <div class="tot card"><span>Ton score total</span><strong id="total">0</strong></div>
+  <p class="note">Réponds vite : plus tu es rapide, plus tu gagnes de points. Ton score reste sur ce téléphone.</p>
+</main>
+
+<style>
+#play{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:600}
+.top .pts{background:var(--br);color:#fff;border-radius:999px;padding:4px 12px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:100%;background:var(--or);transform-origin:left;transition:transform .1s linear}
+.q{font-size:clamp(21px,5.4vw,26px);line-height:1.25;font-weight:600;margin:4px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{color:#fff;font-weight:600;font-size:18px;text-align:left;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.opt em{font-style:normal;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;flex:none}
+.opt[disabled]{opacity:.45}.opt.good{opacity:1;outline:4px solid var(--ok)}.opt.bad{opacity:1;outline:4px solid var(--ko)}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;display:none}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--card));border:2px solid var(--ok)}
+.fb.ko{background:color-mix(in srgb,var(--ko) 14%,var(--card));border:2px solid var(--ko)}
+.fb b{display:block;font-size:19px;margin-bottom:2px}
+.next{margin-top:14px;width:100%;background:var(--br);color:#fff;font-weight:800;font-size:18px;display:none}
+.ord{display:grid;gap:10px}
+.chip{background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:center}
+.chip em{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;flex:none;font-weight:800}
+.chip.on{border-color:var(--or)}.chip.on em{background:var(--or);color:#fff}
+.chip.good{border-color:var(--ok)}.chip.good em{background:var(--ok);color:#fff}
+.chip.bad{border-color:var(--ko)}.chip.bad em{background:var(--ko);color:#fff}
+.undo{background:transparent;color:var(--mute);text-decoration:underline;min-height:40px;margin-top:6px}
+</style>
+<main class="wrap" id="play">
+  <div class="top"><span id="prog">Question 1/6</span><span class="pts" id="pts">0 pt</span></div>
+  <div class="bar"><i id="timer"></i></div>
+  <div class="q" id="q"></div>
+  <div id="zone"></div>
+  <div class="fb" id="fb"></div>
+  <button class="next" id="next">Question suivante</button>
+</main>
+
+<style>
+#end{display:none}
+.big{background:var(--or);color:#fff;border-radius:24px;padding:26px 18px;text-align:center}
+.big .who{font-size:clamp(26px,8vw,40px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.big .score{font-size:clamp(64px,22vw,110px);font-weight:800;line-height:1}
+.big .stars{font-size:34px;letter-spacing:6px;margin-top:6px}
+.big .msg{font-size:18px;margin-top:6px}
+.recap{margin-top:16px}
+.recap h2{font-size:20px;margin:0 0 8px}
+.rc{border-left:5px solid var(--ok);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.rc.ko{border-left-color:var(--ko)}
+.rc small{display:block;color:var(--mute)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.btns button{font-weight:800;color:#fff;background:var(--br)}
+.btns button+button{background:var(--bl)}
+</style>
+<main class="wrap" id="end">
+  <div class="big">
+    <div class="who" id="ewho"></div>
+    <div class="score" id="escore">0</div>
+    <div class="stars" id="estars"></div>
+    <div class="msg" id="emsg"></div>
+    <div class="msg" id="sent"></div>
+  </div>
+  <div class="btns"><button id="again">Rejouer</button><button id="menu">Autres manches</button></div>
+  <div class="recap card" id="recap"></div>
+</main>
+
+<script>
+// CONFIG_FORMULAIRE (rempli par preparer_jeu.py) : null = aucun envoi
+const FORM={"url": "https://docs.google.com/forms/d/e/1FAIpQLSeE9zUhsyhsUGHmaYpRJq1Talo5TjUA0BuRNaqEnRCYeqae9A/formResponse", "pseudo": "entry.1736393045", "manche": "entry.275660592", "score": "entry.159807666", "reponses": "entry.2004425534"};
+{
+const C=['var(--or)','var(--bl)','var(--gr)','var(--go)'];
+const R=[
+ {id:'m1',t:'Vrai ou faux express',s:'Introduction',col:'var(--or)',time:10,qs:[
+  ['Un logiciel, c\'est uniquement du code.',['Vrai','Faux'],1,'Un logiciel = programmes + documentation d\'utilisation + informations de configuration.'],
+  ['Environ 50 % des coûts d\'un logiciel sont des coûts de maintenance.',['Vrai','Faux'],0,'Oui : la maintenance pèse environ la moitié des coûts.'],
+  ['Pendant la crise du logiciel, le coût du matériel augmentait.',['Vrai','Faux'],1,'Le coût du matériel baissait, celui du logiciel augmentait.'],
+  ['Le génie logiciel est né pour répondre à la « crise du logiciel ».',['Vrai','Faux'],0,'Fin des années 60 : logiciels en retard, trop chers, de mauvaise qualité.'],
+  ['Une équipe de développement n\'est composée que de programmeurs.',['Vrai','Faux'],1,'Il y a aussi des chefs de projet, des analystes, des concepteurs, des testeurs…'],
+  ['UML est une méthode qui dit dans quel ordre travailler.',['Vrai','Faux'],1,'UML est un langage de modélisation. L\'ordre de travail, c\'est le processus logiciel.']]},
+ {id:'m2',t:'Qui suis-je ?',s:'Les qualités d\'un logiciel',col:'var(--bl)',time:15,qs:[
+  ['Je mesure l\'adéquation entre le besoin de l\'utilisateur et les fonctions du logiciel.',['Utilisabilité','Utilité','Performance','Fiabilité'],1,'L\'utilité : le logiciel répond-il au vrai besoin ?'],
+  ['Grâce à moi, le même logiciel tourne sur Windows, Linux et macOS.',['Interopérabilité','Réutilisabilité','Portabilité','Performance'],2,'La portabilité, par exemple grâce à la machine virtuelle Java.'],
+  ['On me mesure avec le MTBF, le temps moyen entre deux pannes.',['Fiabilité','Utilité','Portabilité','Maintenance'],0,'La fiabilité : correction et robustesse.'],
+  ['Je permets à ton application de dialoguer avec Google Maps grâce à une API.',['Portabilité','Interopérabilité','Utilisabilité','Réutilisabilité'],1,'L\'interopérabilité : fonctionner avec d\'autres logiciels.'],
+  ['Grâce à moi, 80 % du code n\'a pas besoin d\'être réécrit.',['Performance','Fiabilité','Réutilisabilité','Utilité'],2,'La réutilisabilité : abstraction, composants, design patterns.'],
+  ['Je rends le logiciel facile à apprendre et à utiliser.',['Utilisabilité','Utilité','Interopérabilité','Fiabilité'],0,'L\'utilisabilité : facilité d\'apprentissage et d\'utilisation.']]},
+ {id:'m3',t:'Maintenance et CMM',s:'Classe chaque situation',col:'var(--gr)',time:15,qs:[
+  ['L\'application plante au démarrage : on corrige le bug.',['Corrective','Adaptative','Évolutive'],0,'Corriger une erreur = maintenance corrective.'],
+  ['On ajoute un mode sombre à l\'application.',['Corrective','Adaptative','Évolutive'],2,'Améliorer le logiciel = maintenance évolutive.'],
+  ['On adapte un logiciel de paie à un nouveau taux d\'impôt.',['Corrective','Adaptative','Évolutive'],1,'S\'adapter à un environnement qui change = maintenance adaptative.'],
+  ['Le projet réussit seulement grâce au talent d\'un développeur « héros ».',['Niveau 1 : Initial','Niveau 3 : Défini','Niveau 5 : Optimisé'],0,'Pas de méthode : niveau 1, Initial.'],
+  ['Le processus est écrit, documenté et appliqué par toute l\'équipe.',['Niveau 2 : Répétitif','Niveau 3 : Défini','Niveau 4 : Géré'],1,'Processus formalisé et appliqué : niveau 3, Défini.'],
+  ['L\'entreprise collecte des indicateurs pour suivre ses projets.',['Niveau 2 : Répétitif','Niveau 4 : Géré','Niveau 5 : Optimisé'],1,'Mesurer avec des métriques : niveau 4, Géré. Les utiliser pour s\'améliorer en permanence : niveau 5.']]},
+ {id:'m4',t:'Remets dans l\'ordre',s:'Le cycle de vie et le CMM',col:'var(--go)',time:60,order:true,qs:[
+  ['Touche les étapes du cycle de vie dans l\'ordre.',['Étude de faisabilité','Spécification','Organisation du projet','Conception','Implémentation','Tests','Livraison','Maintenance'],null,'Faisabilité → spécification → organisation → conception → implémentation → tests → livraison → maintenance.'],
+  ['Touche les niveaux du CMM, du plus bas au plus haut.',['Initial','Répétitif','Défini','Géré','Optimisé'],null,'Initial → Répétitif → Défini → Géré → Optimisé.']]},
+ {id:'m5',t:'Tests et documents',s:'Le grand final',col:'var(--br)',time:15,qs:[
+  ['Chaque développeur teste sa propre fonction.',['Test unitaire','Test d\'intégration','Test bêta','Test système'],0,'Test unitaire : chaque partie, séparément.'],
+  ['Le client teste l\'application chez lui, en conditions réelles.',['Test alpha','Test bêta','Test de régression','Test unitaire'],1,'Test bêta : sur le site du client. Le test alpha, lui, se fait chez le développeur.'],
+  ['Après une correction, on vérifie que rien d\'autre n\'est cassé.',['Test de validation','Test système','Test de régression','Test d\'intégration'],2,'Test de régression : la nouvelle version n\'a pas cassé l\'ancienne.'],
+  ['Le document contractuel entre la MOA et la MOE.',['Plan de test','Cahier des charges','Rapport des défauts','Manuel utilisateur'],1,'Le cahier des charges, livré dès l\'étude de faisabilité.'],
+  ['Il est écrit dès la spécification, pour préparer les tests.',['Rapport des tests','Plan de test','Dossier de conception','Code source'],1,'Le plan de test (norme IEEE 829).'],
+  ['À quelle étape utilise-t-on le diagramme de cas d\'utilisation ?',['Spécification','Implémentation','Tests','Maintenance'],0,'À la spécification : il décrit ce que le logiciel doit faire.']]}
+];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let best={},name='',cur=null,qi=0,pts=0,log=[],t0=0,tick=null,picked=[],done=false;
+try{best=JSON.parse(localStorage.getItem('pl_best')||'{}');name=localStorage.getItem('pl_name')||''}catch(e){}
+const save=()=>{try{localStorage.setItem('pl_best',JSON.stringify(best));localStorage.setItem('pl_name',name)}catch(e){}};
+const show=v=>{for(const x of['home','play','end'])$(x).style.display=x===v?'block':'none';$('hd').style.display=v==='home'?'block':'none';scrollTo(0,0)};
+function home(){
+  $('pseudo').value=name;
+  $('rounds').innerHTML=R.map((r,i)=>`<button class="rd" data-i="${i}"><span class="n" style="background:${r.col}">${i+1}</span><span><b>${esc(r.t)}</b><span>${esc(r.s)}</span></span><span class="sc">${best[r.id]!=null?best[r.id]+' pts':'À jouer'}</span></button>`).join('');
+  $('total').textContent=Object.values(best).reduce((a,b)=>a+b,0);
+  show('home');
+}
+function start(i){
+  name=($('pseudo').value||'').trim()||'Joueur mystère';save();
+  cur=R[i];qi=0;pts=0;log=[];location.hash=cur.id;ask();show('play');
+}
+function ask(){
+  const [q,opts,good]=cur.qs[qi];done=false;picked=[];
+  $('prog').textContent=`${cur.t} · ${qi+1}/${cur.qs.length}`;$('pts').textContent=pts+' pts';
+  $('q').textContent=q;$('fb').style.display='none';$('next').style.display='none';
+  if(cur.order){
+    const sh=opts.map((o,k)=>[o,k]).sort(()=>Math.random()-.5);
+    $('zone').innerHTML=`<div class="ord">${sh.map(([o,k])=>`<button class="chip" data-k="${k}"><em></em>${esc(o)}</button>`).join('')}</div><button class="undo" id="undo">Annuler le dernier choix</button>`;
+  }else{
+    $('zone').innerHTML=`<div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}" style="background:${C[k%4]}"><em>${'ABCD'[k]}</em>${esc(o)}</button>`).join('')}</div>`;
+  }
+  t0=performance.now();clearInterval(tick);
+  tick=setInterval(()=>{const left=Math.max(0,1-(performance.now()-t0)/(cur.time*1000));$('timer').style.transform=`scaleX(${left})`;if(left<=0)answer(-1)},100);
+}
+function answer(k){
+  if(done)return;done=true;clearInterval(tick);
+  const [q,opts,good,exp]=cur.qs[qi],el=(performance.now()-t0)/1000;let ok,gain=0;
+  if(cur.order){
+    const right=picked.filter((v,i)=>v===i).length;ok=right===opts.length;
+    gain=Math.round(right/opts.length*300+(ok?Math.max(0,1-el/cur.time)*200:0));
+    document.querySelectorAll('.chip').forEach(c=>{const kk=+c.dataset.k,pos=picked.indexOf(kk);c.disabled=true;c.classList.add(pos===kk?'good':'bad');c.querySelector('em').textContent=kk+1});
+    $('undo').style.display='none';
+  }else{
+    ok=k===good;if(ok)gain=Math.round(100+Math.max(0,1-el/cur.time)*100);
+    document.querySelectorAll('.opt').forEach(b=>{const kk=+b.dataset.k;b.disabled=true;if(kk===good)b.classList.add('good');else if(kk===k)b.classList.add('bad')});
+  }
+  pts+=gain;$('pts').textContent=pts+' pts';
+  let a='',g='';
+  if(cur.order){a=picked.filter((v,i)=>v===i).length+'/'+opts.length+' bien placés'}
+  else{a=k>=0?opts[k]:'(temps écoulé)';g=opts[good]}
+  log.push({q,ok,exp,a,g});
+  const fb=$('fb');fb.className='fb '+(ok?'ok':'ko');
+  fb.innerHTML=`<b>${ok?'Bravo ! +'+gain+' pts':(k===-1&&!cur.order?'Temps écoulé…':(cur.order?'Presque ! +'+gain+' pts':'Raté…'))}</b>${esc(exp)}`;
+  fb.style.display='block';$('next').textContent=qi<cur.qs.length-1?'Question suivante':'Voir mon score';$('next').style.display='block';
+}
+function finish(){
+  const max=cur.order?cur.qs.length*500:cur.qs.length*200,r=pts/max,st=r>.75?3:r>.45?2:r>.15?1:0;
+  best[cur.id]=Math.max(best[cur.id]||0,pts);save();
+  $('ewho').textContent=name;$('escore').textContent=pts;
+  $('estars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+  $('emsg').textContent=['Courage, on révise !','Pas mal du tout !','Très bien joué !','Champion du génie logiciel !'][st]+' Lève ton téléphone !';
+  $('recap').innerHTML='<h2>Correction</h2>'+log.map(l=>`<div class="rc ${l.ok?'':'ko'}">${esc(l.q)}<small>${esc(l.exp)}</small></div>`).join('');
+  send();
+  show('end');
+}
+function send(){
+  const st=$('sent');st.textContent='';
+  if(!FORM)return;
+  const rep=log.map((l,i)=>`Q${i+1} ${l.ok?'✔':'✘'} ${l.a}${!l.ok&&l.g?' (bonne : '+l.g+')':''}`).join(' · ');
+  const b=new URLSearchParams();
+  b.append(FORM.pseudo,name);b.append(FORM.manche,String(R.indexOf(cur)+1));b.append(FORM.score,String(pts));b.append(FORM.reponses,rep);
+  fetch(FORM.url,{method:'POST',mode:'no-cors',body:b}).then(()=>{st.textContent='Résultat envoyé à la professeure ✔'}).catch(()=>{st.textContent='Résultat non envoyé (pas de connexion ?)'});
+}
+document.addEventListener('click',e=>{
+  const rd=e.target.closest('.rd');if(rd)return start(+rd.dataset.i);
+  const o=e.target.closest('.opt');if(o&&!done)return answer(+o.dataset.k);
+  const c=e.target.closest('.chip');
+  if(c&&!done&&!c.classList.contains('on')){c.classList.add('on');picked.push(+c.dataset.k);c.querySelector('em').textContent=picked.length;if(picked.length===cur.qs[qi][1].length)answer(0);return}
+  if(e.target.id==='undo'&&picked.length&&!done){const k=picked.pop(),ch=document.querySelector(`.chip[data-k="${k}"]`);ch.classList.remove('on');ch.querySelector('em').textContent='';}
+});
+$('next').onclick=()=>{qi++;qi<cur.qs.length?ask():finish()};
+$('again').onclick=()=>start(R.indexOf(cur));
+$('menu').onclick=()=>{location.hash='';home()};
+$('pseudo').oninput=e=>{name=e.target.value.trim();save()};
+const route=()=>{const i=R.findIndex(r=>'#'+r.id===location.hash);if(i>=0&&(!cur||cur.id!==R[i].id)){home();$('hello').textContent=`Manche ${i+1} : ${R[i].t}. Entre ton pseudo puis touche la manche.`;document.querySelector(`.rd[data-i="${i}"]`).style.outline='4px solid var(--or)'}else if(i<0)home()};
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
