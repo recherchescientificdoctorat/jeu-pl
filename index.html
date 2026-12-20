@@ -51,7 +51,9 @@ header svg{position:absolute;right:-56px;top:-6px;width:min(48vw,230px);opacity:
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
 #home label{display:block;font-weight:600;margin-bottom:6px}
-#pseudo{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#home label.l2{margin-top:14px}#home label small{font-weight:400;color:var(--mute)}
+.cst{font-size:14px;color:var(--mute);margin-top:6px;min-height:20px}
+#pseudo,#code{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .rounds{display:grid;gap:12px;margin-top:16px}
 .rd{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px 14px}
 .rd .n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800}
@@ -66,10 +68,13 @@ header svg{position:absolute;right:-56px;top:-6px;width:min(48vw,230px);opacity:
   <div class="card">
     <label for="pseudo">Ton pseudo</label>
     <input id="pseudo" maxlength="18" placeholder="Ex. : Yassine_G2" autocomplete="off">
+    <label for="code" class="l2">Code de la partie <small>(donné par la professeure)</small></label>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="Ex. : 482913" autocomplete="off">
+    <div class="cst" id="codest" aria-live="polite"></div>
   </div>
   <div class="rounds" id="rounds"></div>
   <div class="tot card"><span>Ton score total</span><strong id="total">0</strong></div>
-  <p class="note">Réponds vite : plus tu es rapide, plus tu gagnes de points. Ton score reste sur ce téléphone.</p>
+  <p class="note">Réponds vite : plus tu es rapide, plus tu gagnes de points. Avec le code, ton score s'affiche au tableau de la classe.</p>
 </main>
 
 <style>
@@ -128,6 +133,7 @@ header svg{position:absolute;right:-56px;top:-6px;width:min(48vw,230px);opacity:
     <div class="stars" id="estars"></div>
     <div class="msg" id="emsg"></div>
     <div class="msg" id="sent"></div>
+    <div class="msg" id="livest"></div>
   </div>
   <div class="btns"><button id="again">Rejouer</button><button id="menu">Autres manches</button></div>
   <div class="recap card" id="recap"></div>
@@ -136,6 +142,8 @@ header svg{position:absolute;right:-56px;top:-6px;width:min(48vw,230px);opacity:
 <script>
 // CONFIG_FORMULAIRE (rempli par preparer_jeu.py) : null = aucun envoi
 const FORM={"url": "https://docs.google.com/forms/d/e/1FAIpQLSeE9zUhsyhsUGHmaYpRJq1Talo5TjUA0BuRNaqEnRCYeqae9A/formResponse", "pseudo": "entry.1736393045", "manche": "entry.275660592", "score": "entry.159807666", "reponses": "entry.2004425534"};
+// PARTIE_EN_DIRECT : base Firebase qui alimente le tableau de la professeure (prof.html). '' = désactivé
+const LIVE='https://objectif-interdep-2fd6-default-rtdb.europe-west1.firebasedatabase.app';
 {
 const C=['var(--or)','var(--bl)','var(--gr)','var(--go)'];
 const R=[
@@ -175,6 +183,35 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>(
 let best={},name='',cur=null,qi=0,pts=0,log=[],t0=0,tick=null,picked=[],done=false;
 try{best=JSON.parse(localStorage.getItem('pl_best')||'{}');name=localStorage.getItem('pl_name')||''}catch(e){}
 const save=()=>{try{localStorage.setItem('pl_best',JSON.stringify(best));localStorage.setItem('pl_name',name)}catch(e){}};
+/* ---- partie en direct : les scores s'affichent sur le tableau de la professeure ---- */
+let code='',pid='',codeOk=false;
+try{code=localStorage.getItem('pl_code')||'';pid=localStorage.getItem('pl_pid')||''}catch(e){}
+if(!/^[a-z0-9]{12}$/.test(pid)){pid=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem('pl_pid',pid)}catch(e){}}
+{const p=new URLSearchParams(location.search).get('p');if(p&&/^\d{6}$/.test(p))code=p}
+const put=(path,v)=>fetch(`${LIVE}/pl/${code}/${path}.json`,{method:'PUT',body:JSON.stringify(v)});
+const nm=()=>(name||'Joueur mystère').slice(0,18);
+function checkCode(){
+  const st=$('codest'),c=code;codeOk=false;
+  try{localStorage.setItem('pl_code',code)}catch(e){}
+  if(!LIVE){st.textContent='';return}
+  if(!c){st.textContent='Sans code, ton score reste sur ce téléphone.';return}
+  if(!/^\d{6}$/.test(c)){st.textContent='Le code a 6 chiffres.';return}
+  st.textContent='Vérification du code…';
+  fetch(`${LIVE}/pl/${c}/createdAt.json`).then(r=>r.json()).then(v=>{if(c!==code)return;codeOk=v!=null;st.textContent=codeOk?'✔ Connecté à la partie de la classe':'Code inconnu : vérifie-le avec la professeure.'})
+    .catch(()=>{if(c===code)st.textContent='Pas de connexion : ton score restera sur ce téléphone.'});
+}
+function livePush(){if(LIVE&&codeOk)put(`live/${pid}`,{n:nm(),m:R.indexOf(cur)+1,q:log.length,s:pts,at:{'.sv':'timestamp'}}).catch(()=>{})}
+function liveSend(){
+  const st=$('livest');st.textContent='';
+  if(!LIVE||!codeOk)return;
+  livePush();
+  const m=R.indexOf(cur)+1,k=`pl_sent_${code}_${m}`;let prev=-1;
+  try{const v=localStorage.getItem(k);if(v!=null)prev=+v}catch(e){}
+  if(pts<prev){st.textContent=`Ton meilleur score (${prev} pts) reste au tableau.`;return}
+  put(`res/${m}/${pid}`,{n:nm(),s:pts,r:log.map(l=>l.ok?1:0).join(''),at:{'.sv':'timestamp'}})
+    .then(r=>{if(!r.ok)throw 0;try{localStorage.setItem(k,String(pts))}catch(e){}st.textContent='Score affiché au tableau de la classe ✔'})
+    .catch(()=>{st.textContent='Score non affiché au tableau (partie arrêtée ou pas de connexion).'});
+}
 const show=v=>{for(const x of['home','play','end'])$(x).style.display=x===v?'block':'none';$('hd').style.display=v==='home'?'block':'none';scrollTo(0,0)};
 function home(){
   $('pseudo').value=name;
@@ -184,7 +221,7 @@ function home(){
 }
 function start(i){
   name=($('pseudo').value||'').trim()||'Joueur mystère';save();
-  cur=R[i];qi=0;pts=0;log=[];location.hash=cur.id;ask();show('play');
+  cur=R[i];qi=0;pts=0;log=[];location.hash=cur.id;ask();show('play');livePush();
 }
 function ask(){
   const [q,opts,good]=cur.qs[qi];done=false;picked=[];
@@ -215,7 +252,7 @@ function answer(k){
   let a='',g='';
   if(cur.order){a=picked.filter((v,i)=>v===i).length+'/'+opts.length+' bien placés'}
   else{a=k>=0?opts[k]:'(temps écoulé)';g=opts[good]}
-  log.push({q,ok,exp,a,g});
+  log.push({q,ok,exp,a,g});livePush();
   const fb=$('fb');fb.className='fb '+(ok?'ok':'ko');
   fb.innerHTML=`<b>${ok?'Bravo ! +'+gain+' pts':(k===-1&&!cur.order?'Temps écoulé…':(cur.order?'Presque ! +'+gain+' pts':'Raté…'))}</b>${esc(exp)}`;
   fb.style.display='block';$('next').textContent=qi<cur.qs.length-1?'Question suivante':'Voir mon score';$('next').style.display='block';
@@ -227,7 +264,7 @@ function finish(){
   $('estars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
   $('emsg').textContent=['Courage, on révise !','Pas mal du tout !','Très bien joué !','Champion du génie logiciel !'][st]+' Lève ton téléphone !';
   $('recap').innerHTML='<h2>Correction</h2>'+log.map(l=>`<div class="rc ${l.ok?'':'ko'}">${esc(l.q)}<small>${esc(l.exp)}</small></div>`).join('');
-  send();
+  send();liveSend();
   show('end');
 }
 function send(){
@@ -249,7 +286,9 @@ $('next').onclick=()=>{qi++;qi<cur.qs.length?ask():finish()};
 $('again').onclick=()=>start(R.indexOf(cur));
 $('menu').onclick=()=>{location.hash='';home()};
 $('pseudo').oninput=e=>{name=e.target.value.trim();save()};
-const route=()=>{const i=R.findIndex(r=>'#'+r.id===location.hash);if(i>=0&&(!cur||cur.id!==R[i].id)){home();$('hello').textContent=`Manche ${i+1} : ${R[i].t}. Entre ton pseudo puis touche la manche.`;document.querySelector(`.rd[data-i="${i}"]`).style.outline='4px solid var(--or)'}else if(i<0)home()};
+$('code').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=v;if(v!==code){code=v;checkCode()}};
+$('code').value=code;checkCode();
+const route=()=>{const i=R.findIndex(r=>'#'+r.id===location.hash);if(i>=0&&(!cur||cur.id!==R[i].id)){home();$('hello').textContent=`Manche ${i+1} : ${R[i].t}. Entre ton pseudo et le code de la partie, puis touche la manche.`;document.querySelector(`.rd[data-i="${i}"]`).style.outline='4px solid var(--or)'}else if(i<0)home()};
 addEventListener('hashchange',route);
 route();
 }

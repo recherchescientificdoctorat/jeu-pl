@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tableau de la professeure · Processus logiciel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#1b1512);--card:light-dark(#ffffff,#2a211c);--ink:light-dark(#2e2622,#f5ede6);--mute:light-dark(#7d716b,#b8aca4);--line:light-dark(#ebddc3,#4a3c33);--or:#dd8047;--bl:#5b86a9;--gr:#5f9488;--go:#c99a35;--br:#775f55;--ok:#3f9a6b;--ko:#c8553d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Outfit,system-ui,sans-serif}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;color:#fff;background:var(--br)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input{font:inherit;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:9.5em}
+header{background:var(--or);color:#fff;padding:16px 20px}
+header .in{max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(22px,3vw,32px);font-weight:800}
+header button{background:rgba(255,255,255,.22);min-height:40px}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+h2{font-size:22px;margin:0 0 12px}
+.mute{color:var(--mute)}
+#start{max-width:640px;margin:30px auto}
+#start .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+#create{background:var(--or);font-size:20px;min-height:56px;width:100%}
+#startMsg{color:var(--ko);min-height:26px;margin:12px 0 0}
+.codebox{background:var(--br);color:#fff;border-radius:24px;padding:18px 22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 28px;align-items:center}
+.codebox .code{font-size:clamp(56px,9vw,104px);font-weight:800;line-height:1;letter-spacing:4px;grid-row:span 3}
+.codebox .lbl{font-size:15px;opacity:.85}
+.codebox .how{font-size:clamp(17px,1.8vw,22px);font-weight:600}
+.codebox .lnk{font-size:14px;opacity:.85;overflow-wrap:anywhere}
+.conn{display:flex;align-items:center;gap:8px;margin:14px 2px;font-weight:600}
+.conn i{width:12px;height:12px;border-radius:50%;background:var(--go);flex:none}
+.conn i.on{background:var(--ok)}.conn i.off{background:var(--ko)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--card);color:var(--ink);border:2px solid var(--line);min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.codebox{grid-template-columns:minmax(0,1fr)}.codebox .code{grid-row:auto}}
+ol.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.board li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg)}
+ol.board li .rk{font-weight:800;font-size:22px;text-align:center}
+ol.board li b{font-size:21px;overflow-wrap:anywhere}
+ol.board li small{display:block;color:var(--mute);font-size:14px}
+ol.board li .pt{font-weight:800;font-size:24px;color:var(--or);white-space:nowrap}
+ol.board li.top1{background:color-mix(in srgb,var(--go) 22%,var(--card))}
+ul.play{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:6px}
+ul.play li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg)}
+ul.play li span{color:var(--mute);white-space:nowrap}
+.qs{display:grid;gap:12px}
+.qs .t{font-size:15px}
+.qs .bar{height:14px;border-radius:99px;background:color-mix(in srgb,var(--ko) 30%,var(--line));overflow:hidden;margin-top:4px}
+.qs .bar i{display:block;height:100%;background:var(--ok)}
+.qs .v{font-weight:800;float:right;margin-left:8px}
+.sum{display:grid;gap:8px}
+.sum button{background:var(--bg);color:var(--ink);text-align:left;display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);font-weight:600}
+.sum button span{color:var(--mute);font-weight:400}
+.empty{color:var(--mute);padding:8px 2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.actions #stop{background:var(--ko)}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Tableau de la professeure · Processus logiciel</h1><button id="fs" type="button">Plein écran</button></div></header>
+<main>
+  <section id="start" class="card">
+    <h2>Lancer une partie pour la classe</h2>
+    <p class="mute">Un code à 6 chiffres s'affiche. Les étudiants le saisissent dans le jeu, sous leur pseudo : leurs scores apparaissent ici en direct, manche par manche. La feuille Google Sheets continue de tout enregistrer.</p>
+    <button id="create" type="button">Créer une partie</button>
+    <div class="row"><label for="resume">Ou reprendre la partie</label><input id="resume" inputmode="numeric" maxlength="6" placeholder="482913" autocomplete="off"><button id="resumeBtn" type="button">Reprendre</button></div>
+    <p id="startMsg" aria-live="polite"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="codebox">
+      <div class="code" id="code"></div>
+      <div class="lbl">Code de la partie</div>
+      <div class="how">Scannez le QR code de la manche, entrez votre pseudo et ce code, puis touchez la manche.</div>
+      <div class="lnk" id="lnk"></div>
+    </div>
+    <div class="conn"><i id="dot"></i><span id="connTxt">Connexion…</span><span class="mute">·</span><span id="count"></span></div>
+    <nav class="tabs" id="tabs" aria-label="Classements"></nav>
+    <div class="grid">
+      <section class="card"><h2 id="boardTitle"></h2><ol class="board" id="board"></ol></section>
+      <section class="card"><h2>En train de jouer</h2><ul class="play" id="playing"></ul><h2 id="sideTitle"></h2><div id="side"></div></section>
+    </div>
+    <div class="actions"><button id="newGame" type="button">Nouvelle partie</button><button id="stop" type="button">Arrêter la partie</button></div>
+  </section>
+</main>
+
+<script>
+{
+// Même base que le jeu (index.html, constante LIVE) : branche « pl » des règles Firebase
+const DB='https://objectif-interdep-2fd6-default-rtdb.europe-west1.firebasedatabase.app';
+const M=[
+ {t:'Vrai ou faux express',max:1200,q:['Un logiciel, c\'est uniquement du code.','Environ 50 % des coûts sont des coûts de maintenance.','Pendant la crise du logiciel, le coût du matériel augmentait.','Le génie logiciel est né pour répondre à la « crise du logiciel ».','Une équipe de développement n\'est composée que de programmeurs.','UML est une méthode qui dit dans quel ordre travailler.']},
+ {t:'Qui suis-je ?',max:1200,q:['Utilité : adéquation besoin / fonctions','Portabilité : Windows, Linux et macOS','Fiabilité : le MTBF','Interopérabilité : dialoguer avec Google Maps','Réutilisabilité : 80 % du code non réécrit','Utilisabilité : facile à apprendre et à utiliser']},
+ {t:'Maintenance et CMM',max:1200,q:['Plantage au démarrage → corrective','Ajout d\'un mode sombre → évolutive','Nouveau taux d\'impôt → adaptative','Développeur « héros » → niveau 1 Initial','Processus écrit et appliqué → niveau 3 Défini','Collecte d\'indicateurs → niveau 4 Géré']},
+ {t:'Remets dans l\'ordre',max:1000,q:['Les étapes du cycle de vie','Les niveaux du CMM']},
+ {t:'Tests et documents',max:1200,q:['Chaque développeur teste sa fonction → test unitaire','Le client teste chez lui → test bêta','Rien d\'autre n\'est cassé → test de régression','Contrat MOA / MOE → cahier des charges','Écrit dès la spécification → plan de test','Diagramme de cas d\'utilisation → spécification']}
+];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ent=o=>o&&typeof o==='object'?Object.entries(o).filter(([,v])=>v!=null):[];
+const fmt=c=>c.slice(0,3)+' '+c.slice(3);
+let code='',tree=null,es=null,tab=0,raf=0;
+
+/* ---------- arbre de la partie, tenu à jour par le flux Firebase ---------- */
+function setPath(path,val){
+  const k=path.split('/').filter(Boolean);
+  if(!k.length){tree=val;return}
+  if(tree==null||typeof tree!=='object')tree={};
+  let o=tree;
+  for(const x of k.slice(0,-1)){if(o[x]==null||typeof o[x]!=='object')o[x]={};o=o[x]}
+  if(val==null)delete o[k[k.length-1]];else o[k[k.length-1]]=val;
+}
+function conn(state,txt){$('dot').className=state;$('connTxt').textContent=txt}
+function connect(){
+  if(es)es.close();
+  tree=null;conn('','Connexion…');
+  es=new EventSource(`${DB}/pl/${code}.json`);
+  es.onopen=()=>conn('on','En direct');
+  es.onerror=()=>conn('off','Connexion perdue, reconnexion…');
+  es.addEventListener('put',e=>{const d=JSON.parse(e.data);setPath(d.path,d.data);if(d.path==='/'&&d.data==null)return ended();draw()});
+  es.addEventListener('patch',e=>{const d=JSON.parse(e.data);for(const [k,v] of Object.entries(d.data||{}))setPath(d.path.replace(/\/$/,'')+'/'+k,v);draw()});
+  es.addEventListener('cancel',()=>conn('off','Accès refusé par la base'));
+}
+function ended(){
+  if(es){es.close();es=null}
+  try{localStorage.removeItem('pl_prof_code')}catch(e){}
+  showStart('Cette partie n\'existe plus (elle a été arrêtée). Créez-en une nouvelle.');
+}
+
+/* ---------- créer, reprendre, arrêter ---------- */
+function showStart(msg){$('game').hidden=true;$('start').hidden=false;$('startMsg').textContent=msg||''}
+function openGame(c){
+  code=c;try{localStorage.setItem('pl_prof_code',c)}catch(e){}
+  $('code').textContent=fmt(c);
+  const u=new URL('./',location.href);u.search='p='+c;
+  $('lnk').textContent='Lien direct avec le code : '+u.href;
+  $('start').hidden=true;$('game').hidden=false;tab=0;connect();draw();
+}
+async function create(){
+  $('startMsg').textContent='Création…';
+  for(let i=0;i<6;i++){
+    const c=String(Math.floor(100000+Math.random()*900000));
+    try{
+      const r=await fetch(`${DB}/pl/${c}/createdAt.json`,{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})});
+      if(r.ok)return openGame(c);
+    }catch(e){return showStart('Pas de connexion à Internet : impossible de créer la partie.')}
+  }
+  showStart('La base a refusé la création. Réessayez dans un instant.');
+}
+async function resume(c,silent){
+  if(!/^\d{6}$/.test(c))return showStart(silent?'':'Le code a 6 chiffres.');
+  try{
+    const r=await fetch(`${DB}/pl/${c}/createdAt.json`),v=await r.json();
+    if(v==null){try{localStorage.removeItem('pl_prof_code')}catch(e){}return showStart(silent?'':'Aucune partie avec ce code.')}
+    openGame(c);
+  }catch(e){showStart('Pas de connexion à Internet.')}
+}
+async function stopGame(){
+  if(es){es.close();es=null}
+  try{await fetch(`${DB}/pl/${code}.json`,{method:'DELETE'})}catch(e){}
+  try{localStorage.removeItem('pl_prof_code')}catch(e){}
+}
+
+/* ---------- affichage ---------- */
+function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+function render(){
+  if($('game').hidden)return;
+  const t=tree||{},res=t.res||{},live=ent(t.live),P=new Map();
+  const pl=(id)=>{if(!P.has(id))P.set(id,{n:'?',at:0,s:{},tot:0});return P.get(id)};
+  for(const [m,by] of ent(res))for(const [id,r] of ent(by)){const p=pl(id);p.s[m]=r;p.tot+=r.s||0;if((r.at||0)>=p.at){p.at=r.at||0;p.n=r.n}}
+  for(const [id,l] of live){const p=pl(id);if(!Object.keys(p.s).length)p.n=l.n}
+  $('count').textContent=P.size+(P.size>1?' étudiants':' étudiant');
+
+  $('tabs').innerHTML=['Classement général',...M.map((m,i)=>'Manche '+(i+1))].map((x,i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tab}">${x}</button>`).join('');
+
+  // classement
+  const medal=i=>['🥇','🥈','🥉'][i]||String(i+1);
+  let rows;
+  if(tab===0){
+    $('boardTitle').textContent='Classement général (toutes les manches)';
+    rows=[...P.values()].filter(p=>Object.keys(p.s).length).sort((a,b)=>b.tot-a.tot||a.at-b.at)
+      .map((p,i)=>`<li class="${i?'':'top1'}"><span class="rk">${medal(i)}</span><span><b>${esc(p.n)}</b><small>${Object.keys(p.s).sort().map(m=>'M'+m+' : '+p.s[m].s).join(' · ')}</small></span><span class="pt">${p.tot} pts</span></li>`);
+  }else{
+    const m=M[tab-1];
+    $('boardTitle').textContent=`Manche ${tab} · ${m.t}`;
+    rows=ent(res[tab]).sort(([,a],[,b])=>b.s-a.s||a.at-b.at)
+      .map(([,r],i)=>`<li class="${i?'':'top1'}"><span class="rk">${medal(i)}</span><span><b>${esc(r.n)}</b><small>${(r.r.match(/1/g)||[]).length}/${r.r.length} bonnes réponses</small></span><span class="pt">${r.s} pts</span></li>`);
+  }
+  $('board').innerHTML=rows.join('')||'<li class="empty">Aucun score pour l\'instant.</li>';
+
+  // en train de jouer
+  const now=Date.now();
+  const on=live.filter(([,l])=>l.m>=1&&l.m<=5&&l.q<M[l.m-1].q.length&&now-(l.at||0)<15*60e3).sort(([,a],[,b])=>b.at-a.at);
+  $('playing').innerHTML=on.map(([,l])=>`<li><b>${esc(l.n)}</b><span>Manche ${l.m} · question ${Math.min(l.q+1,M[l.m-1].q.length)}/${M[l.m-1].q.length} · ${l.s} pts</span></li>`).join('')||'<li class="empty">Personne en ce moment.</li>';
+
+  // colonne de droite : résumé ou réussite par question
+  if(tab===0){
+    $('sideTitle').textContent='Par manche';
+    $('side').innerHTML='<div class="sum">'+M.map((m,i)=>{const r=ent(res[i+1]).map(([,x])=>x.s),avg=r.length?Math.round(r.reduce((a,b)=>a+b,0)/r.length):0;
+      return `<button type="button" data-t="${i+1}">Manche ${i+1} · ${esc(m.t)}<span>${r.length?r.length+' joueur'+(r.length>1?'s':'')+' · moyenne '+avg+' pts':'pas encore jouée'}</span></button>`}).join('')+'</div>';
+  }else{
+    const m=M[tab-1],r=ent(res[tab]).map(([,x])=>x.r||'');
+    $('sideTitle').textContent='Réussite par question';
+    $('side').innerHTML=r.length?'<div class="qs">'+m.q.map((q,i)=>{const ok=r.filter(s=>s[i]==='1').length,pc=Math.round(ok/r.length*100);
+      return `<div><div class="t"><span class="v">${pc} % (${ok}/${r.length})</span>Q${i+1}. ${esc(q)}</div><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('')+'</div>'
+      :'<p class="empty">Les pourcentages apparaîtront quand des étudiants auront fini cette manche.</p>';
+  }
+}
+
+/* ---------- boutons ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=+b.dataset.t;draw()}});
+$('create').onclick=create;
+$('resumeBtn').onclick=()=>resume($('resume').value.trim());
+$('resume').onkeydown=e=>{if(e.key==='Enter')resume($('resume').value.trim())};
+$('stop').onclick=async()=>{if(!confirm('Arrêter la partie ? Le tableau sera effacé. (La feuille Google Sheets garde tous les résultats.)'))return;await stopGame();showStart('Partie arrêtée.')};
+$('newGame').onclick=async()=>{if(!confirm('Commencer une nouvelle partie ? Le tableau actuel sera effacé et un nouveau code sera créé. (La feuille Google Sheets garde tous les résultats.)'))return;await stopGame();create()};
+$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+setInterval(draw,30e3);
+let saved='';try{saved=localStorage.getItem('pl_prof_code')||''}catch(e){}
+if(saved)resume(saved,true);
+}
+</script>
+</body>
+</html>
