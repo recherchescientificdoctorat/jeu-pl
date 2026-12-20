@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Écran de l'animatrice · Jeu en équipes · Processus logiciel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#1b1512);--card:light-dark(#ffffff,#2a211c);--ink:light-dark(#2e2622,#f5ede6);--mute:light-dark(#7d716b,#b8aca4);--line:light-dark(#ebddc3,#4a3c33);--or:#dd8047;--bl:#5b86a9;--gr:#5f9488;--go:#c99a35;--br:#775f55;--ok:#3f9a6b;--ko:#c8553d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Outfit,system-ui,sans-serif}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;color:#fff;background:var(--br)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input{font:inherit;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:9.5em}
+header{background:var(--or);color:#fff;padding:12px 20px}
+header .in{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(20px,2.4vw,28px);font-weight:800}
+header .r{display:flex;gap:10px;align-items:center}
+header .code{background:rgba(0,0,0,.18);border-radius:12px;padding:4px 14px;font-weight:800;font-size:22px;letter-spacing:2px}
+header button{background:rgba(255,255,255,.22);min-height:40px}
+main{max-width:1400px;margin:0 auto;padding:16px 20px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+h2{font-size:22px;margin:0 0 12px}
+.mute{color:var(--mute)}
+#start{max-width:640px;margin:30px auto}
+#start .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+#create{background:var(--or);font-size:20px;min-height:56px;width:100%}
+#startMsg{color:var(--ko);min-height:26px;margin:12px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+/* accueil des équipes */
+.lobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.lobby img{width:min(260px,34vw);border-radius:16px;background:#fff;padding:8px}
+.lobby .bigcode{font-size:clamp(60px,9vw,110px);font-weight:800;line-height:1;letter-spacing:4px;color:var(--or)}
+.lobby ol{margin:10px 0 0;padding-left:22px;font-size:20px}
+.lobby .lnk{font-size:14px;overflow-wrap:anywhere}
+/* question */
+.qhead{display:flex;justify-content:space-between;gap:12px;font-weight:600;color:var(--mute);flex-wrap:wrap}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 14px}
+.bar i{display:block;height:100%;background:var(--or);transform-origin:left}
+.qtxt{font-size:clamp(26px,3.2vw,40px);line-height:1.2;font-weight:700;margin:0 0 16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{color:#fff;font-weight:700;font-size:clamp(18px,1.8vw,24px);padding:12px 16px;border-radius:16px;display:flex;gap:12px;align-items:center;border:5px solid transparent}
+.opt em{font-style:normal;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;flex:none}
+.opt.good{border-color:var(--ok);box-shadow:0 0 0 3px var(--bg) inset}
+.opt.dim{opacity:.35}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
+.exp{margin-top:14px;border-left:6px solid var(--ok);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:19px}
+.exp b{display:block}
+/* ardoises */
+.shead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
+.shead .n{font-size:22px;font-weight:800}
+.slates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sl{border-radius:18px;color:#fff;padding:12px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;position:relative;transition:opacity .2s}
+.sl .tn{font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.sl .tn small{display:block;font-weight:600;opacity:.85;font-size:13px}
+.sl .a{font-size:64px;font-weight:800;line-height:1;text-align:center}
+.sl .a.s{font-size:22px}
+.sl .f{font-weight:700;text-align:center}
+.sl.wait{opacity:.45}
+.sl .mark{position:absolute;top:8px;right:10px;font-size:26px}
+.sl.ko .a{text-decoration:line-through;text-decoration-thickness:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.primary{background:var(--or);font-size:20px;min-height:56px;padding:0 26px}
+/* classement */
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;color:#fff}
+.rank li .b{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:800}
+.rank li span{overflow-wrap:anywhere;font-weight:700}
+.rank li b{font-size:22px}
+.rank li.off{opacity:.55}
+/* toutes les questions */
+#picker{margin-top:16px}
+#picker .m{margin:10px 0 4px;font-weight:700}
+#picker .g{display:flex;flex-wrap:wrap;gap:6px}
+#picker button{min-height:40px;padding:0 12px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+#picker button.done{background:color-mix(in srgb,var(--ok) 25%,var(--card))}
+#picker button.cur{border-color:var(--or)}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.foot #stop{background:var(--ko)}
+.foot button{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Jeu en équipes · Lever l'ardoise</h1><div class="r"><span class="code" id="hCode" hidden></span><button id="fs" type="button">Plein écran</button></div></div></header>
+<main>
+  <section id="start" class="card">
+    <h2>Écran de l'animatrice</h2>
+    <p class="mute">Créez une partie : un code à 6 chiffres s'affiche. Chaque équipe (jusqu'à 8, de A à H) scanne le QR code avec un seul téléphone, entre le code et choisit sa lettre. Vous lancez ensuite les 26 questions des 5 manches, une par une.</p>
+    <button id="create" type="button">Créer une partie</button>
+    <div class="row"><label for="resume">Ou reprendre la partie</label><input id="resume" inputmode="numeric" maxlength="6" placeholder="482913" autocomplete="off"><button id="resumeBtn" type="button">Reprendre</button></div>
+    <p id="startMsg" aria-live="polite"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="layout">
+      <div>
+        <section class="card lobby" id="lobby">
+          <img src="qr_equipes.png" alt="QR code du jeu en équipes">
+          <div>
+            <div class="mute">Code de la partie</div>
+            <div class="bigcode" id="lCode"></div>
+            <ol><li>Un téléphone par équipe : scannez le QR code.</li><li>Entrez le code et choisissez la lettre de l'équipe.</li><li>Attendez la première question.</li></ol>
+            <p class="lnk mute" id="lLink"></p>
+            <button class="primary" id="first" type="button">Lancer la première question</button>
+          </div>
+        </section>
+
+        <section class="card" id="qcard" hidden>
+          <div class="qhead"><span id="qMan"></span><span id="qNum"></span></div>
+          <div class="bar"><i id="timer"></i></div>
+          <p class="qtxt" id="qTxt"></p>
+          <div id="qOpts"></div>
+          <div id="qExp"></div>
+          <div class="shead"><span class="n" id="sCount"></span>
+            <span class="actions" style="margin:0"><button class="primary" id="reveal" type="button">Révéler les ardoises</button><button class="primary" id="next" type="button">Question suivante →</button></span></div>
+          <div class="slates" id="slates"></div>
+        </section>
+      </div>
+
+      <aside class="card">
+        <h2>Classement des équipes</h2>
+        <ol class="rank" id="rank"></ol>
+        <p class="mute" id="online" style="margin-bottom:0"></p>
+      </aside>
+    </div>
+
+    <section class="card" id="picker"><h2>Toutes les questions</h2><div id="pickList"></div></section>
+    <div class="foot"><button id="showLobby" type="button">Afficher le QR code et le code</button><button id="reset" type="button">Nouvelle partie (même code)</button><button id="stop" type="button">Arrêter la partie</button></div>
+  </section>
+</main>
+
+<script src="ardoise-commun.js"></script>
+<script>
+{
+let code='',tree=null,es=null,raf=0,lobby=false,lastKey='',t0=0,tick=null;
+
+/* ---------- créer, reprendre, arrêter ---------- */
+function showStart(msg){$('game').hidden=true;$('start').hidden=false;$('hCode').hidden=true;$('startMsg').textContent=msg||''}
+function openGame(c){
+  code=c;try{localStorage.setItem('ard_prof_code',c)}catch(e){}
+  $('hCode').textContent=fmtCode(c);$('hCode').hidden=false;$('lCode').textContent=fmtCode(c);
+  const u=new URL('equipe.html',location.href);u.search='p='+c;$('lLink').textContent='Lien direct : '+u.href;
+  $('start').hidden=true;$('game').hidden=false;
+  if(es)es.close();tree=null;
+  es=live(c,(t,gone)=>{tree=t;if(gone)return ended();draw()},()=>{});
+  draw();
+}
+async function create(){
+  $('startMsg').textContent='Création…';
+  for(let k=0;k<6;k++){
+    const c=String(Math.floor(100000+Math.random()*900000));
+    try{const r=await fetch(`${DB}/ard/${c}/createdAt.json`,{method:'PUT',body:JSON.stringify(TS)});if(r.ok)return openGame(c)}
+    catch(e){return showStart('Pas de connexion à Internet : impossible de créer la partie.')}
+  }
+  showStart('La base a refusé la création. Réessayez dans un instant.');
+}
+async function resume(c,silent){
+  if(!/^\d{6}$/.test(c))return showStart(silent?'':'Le code a 6 chiffres.');
+  try{const v=await api(`${c}/createdAt`);if(v==null){try{localStorage.removeItem('ard_prof_code')}catch(e){}return showStart(silent?'':'Aucune partie avec ce code.')}openGame(c)}
+  catch(e){showStart('Pas de connexion à Internet.')}
+}
+function ended(){if(es){es.close();es=null}try{localStorage.removeItem('ard_prof_code')}catch(e){}showStart('Cette partie a été arrêtée. Créez-en une nouvelle.')}
+
+/* ---------- déroulé ---------- */
+const launch=i=>{lobby=false;const done=tree&&tree.rev&&tree.rev[i]!=null;return api(`${code}/cur`,'PUT',{i:String(i),rev:!!done,at:TS}).catch(()=>alert('Question non lancée : vérifiez la connexion.'))};
+const reveal=()=>{const c=tree&&tree.cur;if(!c||c.rev)return;api(code,'PATCH',{'cur/rev':true,['rev/'+c.i]:c.at}).catch(()=>alert('Révélation impossible : vérifiez la connexion.'))};
+
+/* ---------- affichage ---------- */
+function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+function teamsIn(){
+  const t=(tree&&tree.teams)||{},now=Date.now(),out=[];
+  for(const x of TEAMS){const v=t[x];if(v)out.push({t:x,n:v.n,on:now-(v.at||0)<90e3})}
+  return out;
+}
+function render(){
+  if($('game').hidden)return;
+  const cur=tree&&tree.cur,teams=teamsIn(),tot=totals(tree),rev=(tree&&tree.rev)||{};
+  // classement
+  $('rank').innerHTML=teams.slice().sort((a,b)=>tot[b.t]-tot[a.t]).map(x=>`<li class="${x.on?'':'off'}" style="background:${TC[x.t]}"><span class="b">${x.t}</span><span>${esc(x.n)}</span><b>${tot[x.t]}</b></li>`).join('')||'<li style="color:var(--mute)">Aucune équipe connectée pour l\'instant.</li>';
+  const nOn=teams.filter(x=>x.on).length;
+  $('online').textContent=`${nOn} équipe${nOn>1?'s':''} connectée${nOn>1?'s':''}`+(teams.length>nOn?` · ${teams.length-nOn} hors ligne`:'');
+  // liste des questions
+  let html='',m=0;
+  Q.forEach((q,i)=>{if(q.m!==m){if(m)html+='</div>';m=q.m;html+=`<div class="m">Manche ${m} · ${esc(q.mt)}</div><div class="g">`}
+    html+=`<button type="button" data-q="${i}" class="${rev[i]!=null?'done':''} ${cur&&+cur.i===i?'cur':''}" title="${esc(q.q)}">${rev[i]!=null?'✓ ':''}${q.m}.${q.k+1}</button>`});
+  $('pickList').innerHTML=html+'</div>';
+  // accueil ou question
+  const inLobby=lobby||!cur;
+  $('showLobby').textContent=lobby&&cur?'Revenir à la question':'Afficher le QR code et le code';
+  $('lobby').hidden=!inLobby;$('qcard').hidden=inLobby;
+  $('first').hidden=!!cur;
+  if(inLobby){clearInterval(tick);return}
+  const i=+cur.i,q=Q[i],sl=(tree.slates&&tree.slates[i])||{};
+  const key=cur.i+':'+cur.at;
+  if(key!==lastKey){lastKey=key;t0=Date.now();clearInterval(tick);
+    if(!cur.rev)tick=setInterval(()=>{const left=Math.max(0,1-(Date.now()-t0)/(q.time*1000));$('timer').style.transform=`scaleX(${left})`},200)}
+  if(cur.rev){clearInterval(tick);$('timer').style.transform='scaleX(0)'}
+  $('qMan').textContent=`Manche ${q.m} · ${q.mt}`;$('qNum').textContent=`Question ${i+1}/${Q.length}`;$('qTxt').textContent=q.q;
+  if(q.order){
+    $('qOpts').innerHTML=cur.rev
+      ?`<div class="chips">${q.o.map((o,k)=>`<span>${k+1}. ${esc(o)}</span>`).join('')}</div>`
+      :`<div class="chips">${shuffled(q,i).map(k=>`<span>${esc(q.o[k])}</span>`).join('')}</div>`;
+  }else{
+    $('qOpts').innerHTML=`<div class="opts ${q.o.length===2?'':''}">${q.o.map((o,k)=>`<div class="opt ${cur.rev?(k===q.g?'good':'dim'):''}" style="background:${OC[k%4]}"><em>${L[k]}</em>${esc(o)}</div>`).join('')}</div>`;
+  }
+  $('qExp').innerHTML=cur.rev?`<div class="exp"><b>${q.order?'Bon ordre : voir ci-dessus':'Bonne réponse : '+L[q.g]+' · '+esc(q.o[q.g])}</b>${esc(q.e)}</div>`:'';
+  // ardoises
+  const shown=teams.filter(x=>x.on||sl[x.t]);for(const t of Object.keys(sl))if(!shown.find(x=>x.t===t))shown.push({t,n:'Équipe '+t,on:false});
+  const got=shown.filter(x=>sl[x.t]).length;
+  $('sCount').textContent=cur.rev?`Ardoises révélées (${got}/${shown.length})`:`${got}/${shown.length} ardoise${got>1?'s':''} reçue${got>1?'s':''}`;
+  $('reveal').hidden=!!cur.rev;$('next').hidden=!cur.rev;$('next').disabled=i>=Q.length-1;
+  $('slates').innerHTML=shown.sort((a,b)=>a.t<b.t?-1:1).map(x=>{
+    const s=sl[x.t],nm=`<div class="tn">${x.t}<small>${esc(x.n)}</small></div>`;
+    if(!cur.rev)return `<div class="sl ${s?'':'wait'}" style="background:${TC[x.t]}">${nm}<div class="a s">${s?'✓':'…'}</div><div class="f">${s?'Ardoise levée':'Réfléchit…'}</div></div>`;
+    if(!s)return `<div class="sl wait" style="background:${TC[x.t]}">${nm}<div class="a s">—</div><div class="f">Pas d'ardoise</div></div>`;
+    const r=score(q,s.a,((s.at||0)-(rev[i]||0))/1000);
+    return `<div class="sl ${r.ok?'ok':'ko'}" style="background:${TC[x.t]}">${nm}<span class="mark">${r.ok?'✔':'✘'}</span><div class="a ${q.order?'s':''}">${q.order?r.right+'/'+q.o.length:s.a}</div><div class="f">${q.order?'bien placées · ':''}+${r.pts} pts</div></div>`;
+  }).join('')||'<p class="mute">Aucune équipe connectée.</p>';
+}
+
+/* ---------- boutons ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){launch(+b.dataset.q);scrollTo({top:0,behavior:'smooth'})}});
+$('create').onclick=create;
+$('resumeBtn').onclick=()=>resume($('resume').value.trim());
+$('resume').onkeydown=e=>{if(e.key==='Enter')resume($('resume').value.trim())};
+$('first').onclick=()=>launch(0);
+$('reveal').onclick=reveal;
+$('next').onclick=()=>{const c=tree&&tree.cur;if(c)launch(Math.min(Q.length-1,+c.i+1))};
+$('showLobby').onclick=()=>{lobby=!lobby;draw()};
+$('reset').onclick=()=>{if(confirm('Nouvelle partie avec le même code ? Les points et les ardoises sont effacés ; les équipes restent connectées.'))api(code,'PATCH',{slates:null,rev:null,cur:null}).then(()=>{lobby=false;lastKey=''}).catch(()=>alert('Impossible : vérifiez la connexion.'))};
+$('stop').onclick=async()=>{if(!confirm('Arrêter la partie ? Tout est effacé et les téléphones des équipes sont déconnectés.'))return;if(es){es.close();es=null}try{await api(code,'DELETE')}catch(e){}try{localStorage.removeItem('ard_prof_code')}catch(e){}showStart('Partie arrêtée.')};
+$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+setInterval(draw,15e3);
+let saved='';try{saved=localStorage.getItem('ard_prof_code')||''}catch(e){}
+if(saved)resume(saved,true);
+}
+</script>
+</body>
+</html>

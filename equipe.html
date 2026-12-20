@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeu en équipes · Processus logiciel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#1b1512);--card:light-dark(#ffffff,#2a211c);--ink:light-dark(#2e2622,#f5ede6);--mute:light-dark(#7d716b,#b8aca4);--line:light-dark(#ebddc3,#4a3c33);--or:#dd8047;--bl:#5b86a9;--gr:#5f9488;--go:#c99a35;--br:#775f55;--ok:#3f9a6b;--ko:#c8553d;--tc:#dd8047}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:16px;min-height:48px;color:#fff;background:var(--br)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input{font:inherit;font-size:18px;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+header{background:var(--tc);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:2}
+header .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:20px;overflow-wrap:anywhere}
+header .pts{background:rgba(0,0,0,.2);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
+header i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;opacity:.5;margin-left:6px}
+header i.on{background:#8ff0b5;opacity:1}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+h1{font-size:clamp(28px,8vw,40px);line-height:1.05;margin:6px 0 8px}
+.mute{color:var(--mute)}
+.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.teams button{min-height:64px;font-size:26px;font-weight:800;position:relative;border:4px solid transparent}
+.teams button[aria-pressed=true]{border-color:var(--ink)}
+.teams button small{position:absolute;left:0;right:0;bottom:3px;font-size:11px;font-weight:600;opacity:.9}
+#joinBtn{width:100%;margin-top:18px;background:var(--or);font-size:20px;min-height:56px}
+.msg{min-height:24px;margin-top:10px;color:var(--ko);font-weight:600}
+.big{text-align:center;padding:40px 10px}
+.big .e{font-size:64px}
+.top{display:flex;justify-content:space-between;gap:10px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--or);transform-origin:left}
+.q{font-size:clamp(21px,5.4vw,26px);line-height:1.25;font-weight:600;margin:4px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:18px;border:4px solid transparent}
+.opt em{font-style:normal;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;flex:none}
+.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg) inset}
+.opts.sel .opt[aria-pressed=false]{opacity:.55}
+.chip{background:var(--card);color:var(--ink);border:2px solid var(--line);text-align:left;padding:10px 14px;display:flex;gap:10px;align-items:center;font-weight:600}
+.chip em{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;flex:none;font-weight:800}
+.chip.on{border-color:var(--or)}.chip.on em{background:var(--or);color:#fff}
+.undo{background:transparent;color:var(--mute);text-decoration:underline;min-height:40px;margin-top:6px}
+#raise{width:100%;margin-top:16px;min-height:64px;font-size:22px;background:var(--tc)}
+.st{margin-top:12px;font-weight:600;text-align:center}
+.st.ok{color:var(--ok)}
+.res{border-radius:24px;padding:22px 18px;text-align:center;color:#fff}
+.res.ok{background:var(--ok)}.res.ko{background:var(--ko)}.res.none{background:var(--br)}
+.res .t{font-size:30px;font-weight:800}
+.res .p{font-size:56px;font-weight:800;line-height:1.1}
+.exp{margin-top:14px}
+.exp b{display:block}
+#slate{position:fixed;inset:0;background:var(--tc);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:9;text-align:center}
+#slate .tm{font-size:24px;font-weight:600;opacity:.9}
+#slate .bigl{font-weight:800;line-height:1;margin:10px 0}
+#slate button{background:rgba(255,255,255,.22);margin-top:28px;padding:0 26px}
+.leave{background:transparent;color:var(--mute);text-decoration:underline;min-height:40px;margin-top:24px;width:100%}
+</style>
+</head>
+<body>
+<header id="hd" hidden><div class="in"><span><b id="hTeam"></b><i id="dot"></i></span><span class="pts" id="hPts">0 pt</span></div></header>
+
+<main class="wrap">
+  <section id="join">
+    <div class="mute">Processus logiciel · jeu en équipes</div>
+    <h1>Lever l'ardoise</h1>
+    <p class="mute">Un seul téléphone par équipe. L'animatrice lance les questions : votre équipe choisit sa réponse et lève l'ardoise.</p>
+    <div class="card">
+      <label for="code" style="margin-top:0">Code de la partie</label>
+      <input id="code" inputmode="numeric" maxlength="6" placeholder="Ex. : 482913" autocomplete="off">
+      <label>Votre équipe</label>
+      <div class="teams" id="teams"></div>
+      <label for="tname">Nom de l'équipe <span class="mute">(facultatif)</span></label>
+      <input id="tname" maxlength="20" placeholder="Ex. : Les Bugs" autocomplete="off">
+      <button id="joinBtn" type="button">Rejoindre la partie</button>
+      <div class="msg" id="joinMsg" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="wait" hidden>
+    <div class="big card"><div class="e">⏳</div><h2>En attente de la question…</h2><p class="mute">Gardez cet écran ouvert : la question s'affichera dès que l'animatrice la lance.</p></div>
+  </section>
+
+  <section id="ask" hidden>
+    <div class="top"><span id="aMan"></span><span id="aNum"></span></div>
+    <div class="bar"><i id="timer"></i></div>
+    <div class="q" id="aQ"></div>
+    <div id="zone"></div>
+    <button id="raise" type="button" disabled>Lever l'ardoise</button>
+    <div class="st" id="aSt" aria-live="polite"></div>
+  </section>
+
+  <section id="res" hidden>
+    <div class="res" id="rBox"><div class="t" id="rT"></div><div class="p" id="rP"></div></div>
+    <div class="card exp" id="rExp"></div>
+    <p class="mute" style="text-align:center">Attendez la question suivante…</p>
+  </section>
+
+  <button class="leave" id="leave" type="button" hidden>Changer d'équipe ou de partie</button>
+</main>
+
+<div id="slate" role="dialog" aria-modal="true" aria-label="Ardoise levée">
+  <div class="tm" id="sTeam"></div>
+  <div class="bigl" id="sBig"></div>
+  <div class="tm" id="sSub"></div>
+  <button id="lower" type="button">Baisser l'ardoise</button>
+</div>
+
+<script src="ardoise-commun.js"></script>
+<script>
+{
+let me=null,tree=null,es=null,beat=null,lastKey='',sel=null,picked=[],t0=0,tick=null,lock=null,dev='';
+try{me=JSON.parse(localStorage.getItem('ard_me')||'null');dev=localStorage.getItem('ard_dev')||''}catch(e){}
+if(!/^[a-z0-9]{12}$/.test(dev)){dev=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');try{localStorage.setItem('ard_dev',dev)}catch(e){}}
+let chosen=me&&me.team||null;
+const saveMe=()=>{try{me?localStorage.setItem('ard_me',JSON.stringify(me)):localStorage.removeItem('ard_me')}catch(e){}};
+const views=['join','wait','ask','res'];
+const show=v=>{views.forEach(x=>$(x).hidden=x!==v);$('hd').hidden=v==='join';$('leave').hidden=v==='join'};
+
+/* ---------- rejoindre ---------- */
+function drawTeams(taken){
+  $('teams').innerHTML=TEAMS.map(t=>`<button type="button" data-team="${t}" aria-pressed="${t===chosen}" style="background:${TC[t]}">${t}${taken&&taken[t]?'<small>déjà prise</small>':''}</button>`).join('');
+}
+let takenNow={};
+async function refreshTaken(){
+  const c=$('code').value;takenNow={};
+  if(/^\d{6}$/.test(c)){try{const t=await api(`${c}/teams`);for(const [k,v] of ent(t))if(v.d!==dev&&Date.now()-v.at<90e3)takenNow[k]=1}catch(e){}}
+  drawTeams(takenNow);
+}
+async function join(){
+  const code=$('code').value,msg=$('joinMsg');msg.textContent='';
+  if(!/^\d{6}$/.test(code))return msg.textContent='Le code de la partie a 6 chiffres.';
+  if(!chosen)return msg.textContent='Choisissez la lettre de votre équipe.';
+  let ok;try{ok=await api(`${code}/createdAt`)}catch(e){return msg.textContent='Pas de connexion à Internet.'}
+  if(ok==null)return msg.textContent='Code inconnu : vérifiez-le sur l\'écran de l\'animatrice.';
+  await refreshTaken();
+  if(takenNow[chosen])return msg.textContent=`L'équipe ${chosen} est déjà sur un autre téléphone. Choisissez une autre lettre.`;
+  me={code,team:chosen,name:($('tname').value.trim()||'Équipe '+chosen).slice(0,20)};saveMe();start();
+}
+function heartbeat(){if(me)api(`${me.code}/teams/${me.team}`,'PUT',{n:me.name,d:dev,at:TS}).catch(()=>{})}
+function start(){
+  document.documentElement.style.setProperty('--tc',TC[me.team]);
+  $('hTeam').textContent=`Équipe ${me.team}${me.name!=='Équipe '+me.team?' · '+me.name:''}`;
+  show('wait');heartbeat();clearInterval(beat);beat=setInterval(heartbeat,25e3);
+  if(es)es.close();
+  es=live(me.code,(t,gone)=>{tree=t;if(gone)return ended();render()},on=>$('dot').className=on?'on':'');
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}
+}
+function leave(msg){
+  if(es){es.close();es=null}clearInterval(beat);clearInterval(tick);
+  me=null;saveMe();tree=null;lastKey='';show('join');$('joinMsg').textContent=msg||'';refreshTaken();
+}
+const ended=()=>leave('La partie est terminée. Entrez un nouveau code si l\'animatrice en crée une autre.');
+
+/* ---------- question en cours ---------- */
+function render(){
+  if(!me||!tree)return;
+  $('hPts').textContent=totals(tree)[me.team]+' pts';
+  const cur=tree.cur;
+  if(!cur){clearInterval(tick);lastKey='';return show('wait')}
+  const i=+cur.i,q=Q[i];if(!q)return show('wait');
+  const key=cur.i+':'+cur.at,mine=tree.slates&&tree.slates[i]&&tree.slates[i][me.team];
+  if(key!==lastKey){ // nouvelle question : on efface l'ardoise
+    lastKey=key;sel=null;picked=[];t0=Date.now();closeSlate();
+    if(mine&&!q.order)sel=L.indexOf(mine.a);
+    if(mine&&q.order)picked=[...mine.a].map(Number);
+    drawQuestion(i,q);
+  }
+  if(cur.rev){clearInterval(tick);return drawResult(i,q,mine)}
+  show('ask');
+  $('aSt').className='st'+(mine?' ok':'');
+  $('aSt').textContent=mine?`Ardoise levée ✓ (${q.order?'ordre envoyé':mine.a}). Vous pouvez la changer jusqu'à la révélation.`:'Choisissez votre réponse puis levez l\'ardoise.';
+}
+function drawQuestion(i,q){
+  $('aMan').textContent=`Manche ${q.m} · ${q.mt}`;$('aNum').textContent=`Question ${i+1}/${Q.length}`;$('aQ').textContent=q.q;
+  if(q.order){
+    const idx=shuffled(q,i);
+    $('zone').innerHTML=`<div class="opts">${idx.map(k=>`<button type="button" class="chip" data-k="${k}"><em></em>${esc(q.o[k])}</button>`).join('')}</div><button type="button" class="undo" id="undo">Annuler le dernier choix</button>`;
+  }else{
+    $('zone').innerHTML=`<div class="opts">${q.o.map((o,k)=>`<button type="button" class="opt" data-k="${k}" style="background:${OC[k%4]}"><em>${L[k]}</em>${esc(o)}</button>`).join('')}</div>`;
+  }
+  drawSel();
+  clearInterval(tick);
+  tick=setInterval(()=>{const left=Math.max(0,1-(Date.now()-t0)/(q.time*1000));$('timer').style.transform=`scaleX(${left})`},200);
+}
+function drawSel(){
+  const cur=tree&&tree.cur,q=cur&&Q[+cur.i];if(!q)return;
+  if(q.order){
+    document.querySelectorAll('.chip').forEach(c=>{const k=+c.dataset.k,pos=picked.indexOf(k);c.classList.toggle('on',pos>=0);c.querySelector('em').textContent=pos>=0?pos+1:''});
+    $('raise').disabled=picked.length!==q.o.length;
+  }else{
+    document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===sel)));
+    document.querySelector('.opts').classList.toggle('sel',sel!=null);
+    $('raise').disabled=sel==null;
+  }
+}
+async function raise(){
+  const cur=tree&&tree.cur;if(!cur||cur.rev)return;
+  const i=+cur.i,q=Q[i],a=q.order?picked.join(''):L[sel];
+  openSlate(q,a);
+  try{await api(`${me.code}/slates/${i}/${me.team}`,'PUT',{a,at:TS});navigator.vibrate&&navigator.vibrate(40)}
+  catch(e){closeSlate();$('aSt').className='st';$('aSt').textContent='Ardoise non envoyée : les ardoises sont peut-être déjà révélées, ou la connexion est coupée.'}
+}
+function openSlate(q,a){
+  $('sTeam').textContent=`Équipe ${me.team}`+(me.name!=='Équipe '+me.team?' · '+me.name:'');
+  const big=q.order?'✓':a;
+  $('sBig').textContent=big;$('sBig').style.fontSize=q.order?'38vmin':'60vmin';
+  $('sSub').textContent=q.order?'Ordre envoyé à l\'animatrice':q.o[L.indexOf(a)];
+  $('slate').style.display='flex';
+}
+function closeSlate(){$('slate').style.display='none'}
+
+/* ---------- résultat après révélation ---------- */
+function drawResult(i,q,mine){
+  closeSlate();show('res');
+  const r=score(q,mine&&mine.a,mine?((mine.at||0)-((tree.rev||{})[i]||0))/1000:0);
+  $('rBox').className='res '+(!mine?'none':r.ok?'ok':'ko');
+  $('rT').textContent=!mine?'Pas d\'ardoise levée':r.ok?'Bonne réponse !':q.order?`${r.right}/${q.o.length} bien placées`:'Raté…';
+  $('rP').textContent='+'+r.pts+' pts';
+  const good=q.order?q.o.map((o,k)=>(k+1)+'. '+o).join(' → '):L[q.g]+' · '+q.o[q.g];
+  $('rExp').innerHTML=`<b>Bonne réponse : ${esc(good)}</b>${mine&&!q.order?'<div class="mute">Votre ardoise : '+esc(answerText(q,mine.a))+'</div>':''}<p>${esc(q.e)}</p>`;
+}
+
+/* ---------- événements ---------- */
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-team]');if(tb){chosen=tb.dataset.team;drawTeams(takenNow);return}
+  if(!tree||!tree.cur||tree.cur.rev)return;
+  const q=Q[+tree.cur.i];
+  const o=e.target.closest('.opt');if(o){sel=+o.dataset.k;drawSel();return}
+  const c=e.target.closest('.chip');if(c&&q.order){const k=+c.dataset.k;if(!picked.includes(k)&&picked.length<q.o.length){picked.push(k);drawSel()}return}
+  if(e.target.id==='undo'){picked.pop();drawSel()}
+});
+$('raise').onclick=raise;
+$('lower').onclick=closeSlate;
+$('joinBtn').onclick=join;
+$('leave').onclick=()=>{if(confirm('Quitter la partie sur ce téléphone ?'))leave('')};
+$('code').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)refreshTaken()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me){heartbeat();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}}});
+
+const p=new URLSearchParams(location.search).get('p');
+if(p&&/^\d{6}$/.test(p)&&(!me||me.code!==p)){me=null;saveMe();$('code').value=p}
+drawTeams({});
+if(me){$('code').value=me.code;$('tname').value=me.name;api(`${me.code}/createdAt`).then(v=>v==null?leave('La partie précédente est terminée.'):start()).catch(()=>start())}
+else{show('join');refreshTaken()}
+}
+</script>
+</body>
+</html>
