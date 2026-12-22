@@ -1,3 +1,6 @@
+/* © 2026 Aya BOUCHANTOUF. Tous droits réservés. Licence propriétaire : voir LICENSE.
+   Toute copie, modification, réutilisation ou rediffusion est interdite sans son autorisation écrite.
+   Contact : ayabouchantouf2002@gmail.com */
 /* Jeu en équipes « Lever l'ardoise » : code commun à animatrice.html et equipe.html.
    Les questions sont celles des 5 manches du jeu individuel (index.html). */
 const DB='https://objectif-interdep-2fd6-default-rtdb.europe-west1.firebasedatabase.app';
